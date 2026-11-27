@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Product Description Generator — Interactive Demo</title>
+<meta name="description" content="Type a product name, its key features and who buys it — get three ready-to-use descriptions, selling points and SEO titles. Interactive demo by Aqua Ter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-name">Aqua Ter <span class="brand-sep">·</span> Product Description Studio</span>
+    </div>
+    <span class="badge">Interactive demo · Sample data</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Product descriptions that sell the product, not the adjectives.</h1>
+    <p class="lede">Type a product name, its key features and who buys it. The generator writes three versions — short, detailed and persuasive — plus selling points and SEO titles. Every word comes from what you typed.</p>
+  </section>
+
+  <div class="layout">
+    <aside class="col-side">
+      <section class="card" aria-labelledby="briefTitle">
+        <h2 id="briefTitle">Your product</h2>
+
+        <label class="field">
+          <span class="field-label">Product name</span>
+          <input id="productName" type="text" placeholder="e.g. Aurora Smart Water Bottle" autocomplete="off" maxlength="80">
+          <span class="field-error" id="productNameError" role="alert"></span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Category</span>
+          <select id="categorySelect"></select>
+          <span class="field-hint">The category shapes the wording — a gadget is sold differently from a pantry essential.</span>
+        </label>
+
+        <div class="field">
+          <span class="field-label">Key features <span class="field-count" id="featureCount">0 / 6</span></span>
+          <div class="feature-add">
+            <input id="featureInput" type="text" placeholder="e.g. Keeps drinks cold for 24 hours" autocomplete="off" maxlength="80">
+            <button id="addFeatureBtn" class="btn-ghost" type="button">Add</button>
+          </div>
+          <span class="field-hint">One feature per line — short phrases work best, e.g. “36-hour battery” or “Leak-proof cap”. Press Enter to add.</span>
+          <div class="chips" id="featureChips" aria-live="polite"></div>
+          <span class="field-error" id="featureError" role="alert"></span>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Target buyer <span class="optional">(optional)</span></span>
+          <input id="buyerInput" type="text" placeholder="e.g. commuters and gym-goers" autocomplete="off" maxlength="80">
+          <span class="field-hint">Who is this for? The persuasive version is written to them.</span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Price <span class="optional">(optional)</span></span>
+          <input id="priceInput" type="text" placeholder="e.g. $34.95" autocomplete="off" maxlength="20">
+          <span class="field-hint">Shown in the detailed version as a value line.</span>
+        </label>
+
+        <div class="field">
+          <span class="field-label" id="toneLabel">Tone</span>
+          <div class="seg" id="toneSeg" role="group" aria-labelledby="toneLabel">
+            <button type="button" data-value="professional" class="active">Professional</button>
+            <button type="button" data-value="friendly">Friendly</button>
+            <button type="button" data-value="premium">Premium</button>
+          </div>
+        </div>
+
+        <button id="generateBtn" class="btn-primary" type="button">Generate descriptions</button>
+
+        <div class="samples">
+          <span class="samples-label">Try a sample:</span>
+          <button type="button" class="sample-chip" data-sample="0">Smart water bottle</button>
+          <button type="button" class="sample-chip" data-sample="1">Noise-cancelling earbuds</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="col-main">
+      <div class="card result-card" id="resultsCard" style="display:none">
+        <div class="toolbar">
+          <div class="tabs" id="variantTabs" role="tablist" aria-label="Description version">
+            <button type="button" data-variant="short" class="active" role="tab" aria-selected="true">Short</button>
+            <button type="button" data-variant="detailed" role="tab" aria-selected="false">Detailed</button>
+            <button type="button" data-variant="persuasive" role="tab" aria-selected="false">Persuasive</button>
+          </div>
+          <div class="actions">
+            <button type="button" id="regenBtn" class="btn-ghost" title="New phrasing, same product">↻ New phrasing</button>
+            <button type="button" id="copyVariantBtn" class="btn-ghost">Copy this version</button>
+            <span id="copyVariantState" class="copy-state" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="variant-body" id="variantText"></div>
+        <div class="variant-foot">
+          <span id="variantWords">–</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <span id="variantChars">–</span>
+        </div>
+        <div class="copy-all-row">
+          <button type="button" id="copyAllBtn" class="btn-primary btn-small">Copy everything — all 3 versions, selling points &amp; titles</button>
+          <span id="copyAllState" class="copy-state" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="card" id="bulletsCard" style="display:none">
+        <h2>Selling points <span class="card-count" id="bulletCount"></span></h2>
+        <p class="card-sub">One bullet per feature — each one ends with the benefit, not just the spec.</p>
+        <ul class="bullets" id="bulletsList"></ul>
+      </div>
+
+      <div class="card" id="seoCard" style="display:none">
+        <h2>SEO title suggestions</h2>
+        <p class="card-sub">Titles are measured live — 50–60 characters is the sweet spot for search results.</p>
+        <ul class="seo-list" id="seoList"></ul>
+      </div>
+
+      <div class="card empty" id="emptyState">
+        <div class="empty-art" aria-hidden="true">
+          <span class="empty-doc">Ab</span>
+        </div>
+        <h2>Your descriptions will appear here</h2>
+        <p>Enter a product name and at least one feature on the left, or tap one of the samples. The three versions, the selling points and the SEO titles all rebuild from what you type.</p>
+        <p class="empty-note">Everything on this page is sample content for demonstration — the text is generated from templates, not by a live AI model.</p>
+      </div>
+
+      <details class="card how">
+        <summary>How the generator works</summary>
+        <p>Three versions, three jobs: <strong>Short</strong> fits a product card or a marketplace listing (under 45 words). <strong>Detailed</strong> is the full product page — what it is, who it is for, and the specs at a glance. <strong>Persuasive</strong> is written to your target buyer, benefit first, and ends with a call to action.</p>
+        <ul>
+          <li><strong>Selling points</strong> — every feature is matched to a benefit (“keeps drinks cold for 24 hours — so your water is still ice-cold at 5 pm”), so buyers read what it does for them.</li>
+          <li><strong>SEO titles</strong> — three options built from your product name, category and strongest feature, with a live length check (50–60 characters is ideal).</li>
+          <li><strong>New phrasing</strong> — same product, different wording. Pick the draft you like, copy it, and it is yours to use.</li>
+        </ul>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap footer">
+  <p><strong>Sample data:</strong> the descriptions, selling points and titles on this page are generated examples for demonstration only — not guarantees of sales or search rankings. In a real run, the generator uses your brand voice, your keyword research and your product data.</p>
+  <p>Built by <strong>Aqua Ter</strong> · AI product descriptions for online stores · Pricing is agreed after scope is clear — no fixed price upfront.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
